@@ -12,6 +12,8 @@
     -Text        текст сообщения (по умолчанию «для тебя 🌸»)
     -ButtonText  надпись на кнопке (по умолчанию «открыть»)
     -NoMenuButton  не настраивать кнопку меню слева внизу
+    -Proxy       HTTP-прокси, если api.telegram.org не открывается напрямую, напр. "http://127.0.0.1:8080"
+                 (или переменная окружения TG_PROXY). При включённом системном VPN обычно не нужен.
     -DryRun      только показать JSON, который будет отправлен в Telegram (токен не нужен)
 #>
 param(
@@ -19,6 +21,7 @@ param(
   [string]$WebAppUrl = $env:TG_WEBAPP_URL,
   [string]$Text = "для тебя 🌸",
   [string]$ButtonText = "открыть",
+  [string]$Proxy = $env:TG_PROXY,
   [switch]$NoMenuButton,
   [switch]$DryRun
 )
@@ -46,12 +49,17 @@ function Get-ErrorText($err) {
 # POST JSON в метод Bot API (тело — UTF-8 байты, иначе кириллица и эмодзи ломаются в PS 5.1)
 function Invoke-Telegram([string]$Method, $Payload = $null, [int]$TimeoutSec = 30) {
   $uri = "https://api.telegram.org/bot$Token/$Method"
+  $req = @{ Uri = $uri; TimeoutSec = $TimeoutSec }
+  if ($Proxy) { $req.Proxy = $Proxy }
   if ($null -eq $Payload) {
-    return Invoke-RestMethod -Uri $uri -Method Get -TimeoutSec $TimeoutSec
+    $req.Method = 'Get'
+    return Invoke-RestMethod @req
   }
   $json = $Payload | ConvertTo-Json -Depth 10 -Compress
-  $bytes = [Text.Encoding]::UTF8.GetBytes($json)
-  return Invoke-RestMethod -Uri $uri -Method Post -ContentType 'application/json; charset=utf-8' -Body $bytes -TimeoutSec $TimeoutSec
+  $req.Method = 'Post'
+  $req.ContentType = 'application/json; charset=utf-8'
+  $req.Body = [Text.Encoding]::UTF8.GetBytes($json)   # UTF-8 байты, иначе кириллица и эмодзи ломаются в PS 5.1
+  return Invoke-RestMethod @req
 }
 
 # Сообщение с inline-кнопкой web_app: именно такая кнопка открывает Mini App
