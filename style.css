@@ -1,0 +1,169 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace;
+}
+#stage {
+  --u: 1px;
+  position: relative;
+  width: min(100vw, calc(100vh * 0.5625));
+  width: min(100vw, calc(100dvh * 0.5625));
+  height: 100vh;
+  height: 100dvh;
+  background: #030304;
+  overflow: hidden;
+  cursor: pointer;
+}
+#art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(115% 75% at 50% 48%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.42) 100%);
+}
+
+/* ---------- заголовок «для тебя:» ---------- */
+#title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 61);
+  height: calc(var(--u) * 24);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: calc(var(--u) * 17.5);
+  font-weight: 400;
+  letter-spacing: calc(var(--u) * 0.45);
+  line-height: 1;
+  color: #d3d3d9;
+  white-space: pre;
+  pointer-events: none;
+}
+#caret {
+  display: inline-block;
+  width: calc(var(--u) * 1.35);
+  height: calc(var(--u) * 20.5);
+  margin-left: calc(var(--u) * 2.4);
+  background: #cfcfd6;
+  transition: opacity 80ms linear;
+}
+
+/* ---------- окно «bloom.py — main()» ---------- */
+#editor {
+  position: absolute;
+  left: calc(var(--u) * 18);
+  right: calc(var(--u) * 18);
+  bottom: calc(var(--u) * 16);
+  height: calc(var(--u) * 154);
+  background: #101013;
+  border: 1px solid #222227;
+  border-radius: calc(var(--u) * 14);
+  box-shadow: 0 calc(var(--u) * 16) calc(var(--u) * 46) rgba(0, 0, 0, 0.7),
+              inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  overflow: hidden;
+  pointer-events: none;
+}
+#editor .bar {
+  height: calc(var(--u) * 42);
+  display: flex;
+  align-items: center;
+  padding: 0 calc(var(--u) * 16);
+  border-bottom: 1px solid #1b1b20;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0));
+}
+#editor .dot {
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 10);
+  border-radius: 50%;
+  margin-right: calc(var(--u) * 6.5);
+  flex: none;
+}
+#editor .dot.r { background: #ff5f57; }
+#editor .dot.y { background: #febc2e; }
+#editor .dot.g { background: #28c840; }
+#editor .fname {
+  margin-left: calc(var(--u) * 12);
+  font-size: calc(var(--u) * 12.5);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #9a9aa3;
+  white-space: nowrap;
+}
+#editor .x {
+  margin-left: auto;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: calc(var(--u) * 20);
+  font-weight: 300;
+  line-height: 1;
+  color: #8d8d96;
+}
+#viewport {
+  position: relative;
+  height: calc(var(--u) * 111);
+  overflow: hidden;
+}
+#code {
+  position: absolute;
+  top: calc(var(--u) * 1);
+  left: 0;
+  right: 0;
+  will-change: transform;
+  transition: transform 130ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.line {
+  display: flex;
+  height: calc(var(--u) * 20.4);
+  line-height: calc(var(--u) * 20.4);
+  font-size: calc(var(--u) * 11.2);
+  letter-spacing: 0.01em;
+  white-space: pre;
+  color: #d4d4da;
+}
+.line .no {
+  flex: 0 0 calc(var(--u) * 45);
+  padding-right: calc(var(--u) * 12);
+  text-align: right;
+  color: #47474f;
+  font-variant-numeric: tabular-nums;
+}
+.line .src {
+  white-space: pre;
+  overflow: hidden;
+}
+.line.active {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.105), rgba(255, 255, 255, 0.055) 65%, rgba(255, 255, 255, 0.02));
+}
+.line.active .no { color: #e4e4ea; }
+
+/* подсветка синтаксиса */
+.tk   { color: #ff6f8b; }  /* ключевые слова, max/abs */
+.tf   { color: #f6ddb0; }  /* имена функций */
+.tn   { color: #f0aa80; }  /* числа */
+.ts   { color: #9bd37e; }  /* строки */
+.tc   { color: #5c5c68; font-style: italic; } /* комментарии */
+.to   { color: #9c9ca6; }  /* операторы и пунктуация */
+.ti   { color: #d6d6dd; }  /* идентификаторы */
